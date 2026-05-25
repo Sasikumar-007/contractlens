@@ -1,0 +1,29 @@
+version: "3.9"
+
+# Starts a PostgreSQL 16 instance with the pgvector extension pre-installed.
+# Run: docker-compose up -d
+# Stop: docker-compose down
+# Wipe data: docker-compose down -v
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16      # Official pgvector image
+    container_name: contractlens_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     contractlens
+      POSTGRES_PASSWORD: contractlens123
+      POSTGRES_DB:       contractlens
+    ports:
+      - "5432:5432"                    # Accessible at localhost:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contractlens"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local
